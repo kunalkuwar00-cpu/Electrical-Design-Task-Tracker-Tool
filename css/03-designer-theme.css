@@ -17,3 +17,21 @@ html[data-theme=dark] #psList2 .qm-plist thead th{background:var(--sb-panel2)}
 html[data-theme=dark] .sb-go{background:var(--edpt-accent)!important;color:var(--edpt-on-accent)!important;border:1px solid var(--edpt-accent)!important;font-weight:500}
 html[data-theme=dark] .sb-go:hover{background:var(--edpt-accent-hover)!important}
 html[data-theme=dark] #psList2 .qm-plist th,html[data-theme=dark] #psList2 .qm-plist td{padding:8px 7px;font-size:13px}
+/* ---- Project Schedule screen: calmer buttons and a tidy header row ---- */
+/* the three toolbar buttons become outlined (yellow text, no fill); "Save…" buttons stay solid yellow */
+html[data-theme=dark] .toprow .actions button.primary{background:transparent!important;color:var(--edpt-accent)!important;border:1px solid color-mix(in srgb,var(--edpt-accent) 55%,transparent)!important}
+html[data-theme=dark] .toprow .actions button.primary:hover{background:color-mix(in srgb,var(--edpt-accent) 14%,transparent)!important}
+/* small "+" button at the end of each milestone row */
+html[data-theme=dark] .tm-acts .tw-icb.primary{background:transparent!important;color:var(--edpt-accent)!important;border:1px solid color-mix(in srgb,var(--edpt-accent) 55%,transparent)!important}
+/* column titles: no dark box behind "Actions", no overlap between "Sub milestones" and "Linked from" */
+html[data-theme=dark] .tm-head span{background:transparent!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;font-size:10.5px}
+/* ---- Project Schedule: replace the grey/black boxes inside an opened milestone with navy ---- */
+html[data-theme=dark] .tm-task{background:var(--sb-panel)!important}
+html[data-theme=dark] .tm-sub{background:var(--sb-bg)!important;border-color:var(--sb-line)!important}
+html[data-theme=dark] .tm-sub input,html[data-theme=dark] .tm-sub select,html[data-theme=dark] .tm-task input,html[data-theme=dark] .tm-task select,html[data-theme=dark] .tm-in{background:var(--sb-input)!important;border-color:var(--sb-line2)!important}
+html[data-theme=dark] .tm-sub thead th,html[data-theme=dark] .tm-sub .tm-head{background:var(--sb-panel2)!important}
+html[data-theme=dark] .tm-sub tr{border-color:var(--sb-line)!important}
+html[data-theme=dark] .tm-acts .tw-icb:not(.primary){background:var(--sb-panel2)!important;border-color:var(--sb-line2)!important}
+html[data-theme=dark] .tm-acts>*{background-color:transparent}
+html[data-theme=dark] .tm-acts .tw-icb:not(.primary){background:var(--sb-panel2)!important}
+html[data-theme=dark] .tm-acts{background:transparent!important}
