@@ -1,0 +1,19 @@
+/* v36.6 — "Designer" look for the dark theme: navy panels, one yellow accent, labelled menu, pill chips.
+   Only affects the dark theme. To go back to the old look, delete this file and its <link> line in index.html. */
+html[data-theme=dark]{
+  --sb-bg:#0d1526;--sb-panel:#131d33;--sb-panel2:#192540;--sb-input:#0f1a2e;
+  --sb-line:#222f4a;--sb-line2:#2d3c5c;--sb-fg:#eef2fa;--sb-mut:#9aa7c0;--sb-hover:#1a2742;--sb-tip:#192540;--sb-tipfg:#eef2fa;
+  --edpt-accent:#ffd43b;--edpt-accent-hover:#ffe075;--edpt-on-accent:#1a1a1a}
+html[data-theme=dark] button.primary,html[data-theme=dark] .primary{background:var(--edpt-accent)!important;color:var(--edpt-on-accent)!important;border:1px solid var(--edpt-accent)!important;font-weight:500}
+html[data-theme=dark] button.primary:hover,html[data-theme=dark] .primary:hover{background:var(--edpt-accent-hover)!important}
+html[data-theme=dark] .sb-rail button.on{background:var(--sb-panel2)!important}
+html[data-theme=dark] .sb-rail button.on::before{background:var(--edpt-accent)}
+html[data-theme=dark] .panel{border-radius:12px!important;border-color:var(--sb-line)!important}
+html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{border-radius:8px}
+html[data-theme=dark] thead th{background:var(--sb-panel2);color:var(--sb-mut);font-weight:500;letter-spacing:.02em}
+html[data-theme=dark] tbody tr:hover td{background:rgba(255,212,59,.045)}
+html[data-theme=dark] .qm-chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;border:1px solid currentColor;background:color-mix(in srgb,currentColor 12%,transparent)}
+html[data-theme=dark] #psList2 .qm-plist thead th{background:var(--sb-panel2)}
+html[data-theme=dark] .sb-go{background:var(--edpt-accent)!important;color:var(--edpt-on-accent)!important;border:1px solid var(--edpt-accent)!important;font-weight:500}
+html[data-theme=dark] .sb-go:hover{background:var(--edpt-accent-hover)!important}
+html[data-theme=dark] #psList2 .qm-plist th,html[data-theme=dark] #psList2 .qm-plist td{padding:8px 7px;font-size:13px}
