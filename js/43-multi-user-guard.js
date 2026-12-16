@@ -173,12 +173,20 @@
     }catch(e){ try{ edptCloudError(e,'refresh'); }catch(_){ console.error(e); } }
     finally{ BUSY=false; }
   }
+  /* several people saving close together = ONE refresh (it waits 1.2 s for the burst to end, at most 4 s) */
+  let DEB=null, DEB_FIRST=0, DEB_LAST=null;
+  function burst(p){
+    DEB_LAST=p; const now=Date.now(); if(!DEB_FIRST) DEB_FIRST=now; clearTimeout(DEB);
+    DEB=setTimeout(()=>{ DEB=null; DEB_FIRST=0; const q=DEB_LAST; DEB_LAST=null; onRemote(q); }, now-DEB_FIRST>4000?0:1200);
+  }
   function resubscribe(){
     try{
       if(!window.EDPT_STATE_CHANNEL) return;
       EDPT_SB.removeChannel(window.EDPT_STATE_CHANNEL);
+      /* v36.4: file 45 (low-egress sync) replaces the "send me the whole row on every save" subscription */
+      if(typeof window.edptLowEgressSubscribe==='function'){ window.edptLowEgressSubscribe(burst); return; }
       window.EDPT_STATE_CHANNEL=EDPT_SB.channel('edpt-shared-state')
-        .on('postgres_changes',{event:'UPDATE',schema:'public',table:'edpt_state',filter:'id=eq.1'},p=>{ onRemote(p); })
+        .on('postgres_changes',{event:'UPDATE',schema:'public',table:'edpt_state',filter:'id=eq.1'},p=>{ burst(p); })
         .subscribe();
     }catch(e){ console.warn('ADPT guard: could not re-subscribe',e); }
   }
