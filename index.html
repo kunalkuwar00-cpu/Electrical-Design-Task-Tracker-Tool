@@ -1,4 +1,4 @@
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Armstrong Dematic Project Tracker</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@500&display=swap"><link rel="stylesheet" href="css/01-main.css"><link rel="stylesheet" href="css/02-edptwelcomecss.css" id="edptWelcomeCss">
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Armstrong Dematic Project Tracker</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@500&display=swap"><link rel="stylesheet" href="css/01-main.css"><link rel="stylesheet" href="css/02-edptwelcomecss.css" id="edptWelcomeCss"><link rel="stylesheet" href="css/03-designer-theme.css">
 </head><body><div class="wrap"><div class="brand"><div><h1>Armstrong Dematic Project Tracker</h1><p>Project delivery · Team workload · Dependencies · Date change history</p></div><div class="actions"><button onclick="exportBackup()">Export Laptop Backup</button><button onclick="document.getElementById('backupFile').click()">Import Backup</button><input id="backupFile" type="file" accept=".edbackup,.json,application/json" class="hidden" onchange="importBackup(event)"></div></div>
 <nav class="tabs" id="tabs"><button class="active" data-tab="dashboard">Project Dashboard</button><button data-tab="setup">Project Setup</button><button data-tab="tasks">Task Management</button><button data-tab="person">Person-wise Task List</button><button data-tab="workload">Workload</button><button data-tab="report">Project Status Report</button><button data-tab="history">Date Change History</button></nav>
 <section id="dashboard" class="view">
@@ -109,4 +109,6 @@
 <script src="js/41-schedule-auto-links.js"></script>
 <script src="js/42-segments.js"></script>
 <script src="js/43-multi-user-guard.js"></script>
+<script src="js/44-unplanned-orphan-cleanup.js"></script>
+<script src="js/45-low-egress-sync.js"></script>
 </body></html>
