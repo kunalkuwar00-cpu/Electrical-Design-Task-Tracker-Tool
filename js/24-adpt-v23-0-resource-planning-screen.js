@@ -85,7 +85,7 @@
     const f=RP.f, t=todayIso(), mk=monthKey(t);
     if(f.period==='month'){ const m=f.month||mk; return {a:monthStart(m), b:monthEnd(m), label:monthLabel(m)}; }
     if(f.period==='nextmonth'){ const m=addMonths(mk,1); return {a:monthStart(m), b:monthEnd(m), label:monthLabel(m)}; }
-    if(f.period==='quarter'){ const y=Number(f.year)||Number(t.slice(0,4)), q=Number(f.q)||Math.floor((Number(t.slice(5,7))-1)/3)+1; const m0=`${y}-${String((q-1)*3+1).padStart(2,'0')}`; return {a:monthStart(m0), b:monthEnd(addMonths(m0,2)), label:`Q${q} ${y}`}; }
+    if(f.period==='quarter'){ const tm=Number(t.slice(5,7))-1, fyNow=tm>=3?Number(t.slice(0,4)):Number(t.slice(0,4))-1, y=Number(f.year)||fyNow, q=Number(f.q)||Math.floor(((tm+9)%12)/3)+1; const cm=3+(q-1)*3, cy=cm>=12?y+1:y, m0=`${cy}-${String((cm%12)+1).padStart(2,'0')}`; return {a:monthStart(m0), b:monthEnd(addMonths(m0,2)), label:`Q${q} FY ${y}-${String(y+1).slice(2)}`}; }
     if(f.period==='year'){ const y=Number(f.year)||Number(t.slice(0,4)); return {a:`${y}-01-01`, b:`${y}-12-31`, label:String(y)}; }
     if(f.period==='next3'||f.period==='next6'){ const n=f.period==='next3'?3:6; return {a:t, b:monthEnd(addMonths(mk,n-1)), label:`Next ${n} months`}; }
     if(f.period==='custom'){ const a=f.from||t, b=f.to&&f.to>=a?f.to:monthEnd(monthKey(a)); return {a,b,label:`${fd(a)} – ${fd(b)}`}; }
@@ -145,7 +145,7 @@
     const opt=(v,l,cur)=>`<option value="${E(v)}" ${String(v)===String(cur)?'selected':''}>${E(l)}</option>`;
     let pv='';
     if(f.period==='month') pv=`<label>Month<input type="month" value="${E(f.month||monthKey(t))}" onchange="RP.setF('month',this.value)"></label>`;
-    if(f.period==='quarter') pv=`<label>Quarter<select onchange="RP.setF('q',this.value)">${[1,2,3,4].map(q=>opt(q,'Q'+q,f.q||Math.floor((Number(t.slice(5,7))-1)/3)+1)).join('')}</select></label><label>Year<select onchange="RP.setF('year',this.value)">${years.map(v=>opt(v,v,f.year||y)).join('')}</select></label>`;
+    if(f.period==='quarter') { const tm=Number(t.slice(5,7))-1, fyNow=tm>=3?y:y-1, QN=['Q1 (Apr–Jun)','Q2 (Jul–Sep)','Q3 (Oct–Dec)','Q4 (Jan–Mar)']; pv=`<label>Quarter<select onchange="RP.setF('q',this.value)">${[1,2,3,4].map(q=>opt(q,QN[q-1],f.q||Math.floor(((tm+9)%12)/3)+1)).join('')}</select></label><label>Financial year<select onchange="RP.setF('year',this.value)">${[fyNow-1,fyNow,fyNow+1,fyNow+2].map(v=>opt(v,'FY '+v+'-'+String(v+1).slice(2),f.year||fyNow)).join('')}</select></label>`; }
     if(f.period==='year') pv=`<label>Year<select onchange="RP.setF('year',this.value)">${years.map(v=>opt(v,v,f.year||y)).join('')}</select></label>`;
     if(f.period==='custom') pv=`<label>From<input type="date" value="${E(f.from||t)}" onchange="RP.setF('from',this.value)"></label><label>To<input type="date" value="${E(f.to||'')}" onchange="RP.setF('to',this.value)"></label>`;
     return `<div class="rp-bar">

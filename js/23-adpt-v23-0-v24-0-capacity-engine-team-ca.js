@@ -154,7 +154,7 @@
       per.all.push(x);
       const days=workDays(x.start,x.end,hol).filter(d=>!per.leave.has(d));
       let P0=x.planned, est=false;
-      if(!(P0>0)){ if(!s.estimateMissing || x.logOnly) return; P0=Math.max(days.length,1)*per.daily; est=true; }
+      if(!(P0>0)){ if(!s.estimateMissing || x.logOnly) return; P0=Math.max(days.length-(x.item&&x.item.half?0.5:0),0.5)*per.daily; est=true; }
       const done = x.status==='Completed' ? P0 : Math.min(P0, x.actual>0 ? x.actual : P0*Math.max(0,Math.min(100,x.pct))/100);
       const pend = x.status==='Completed' ? 0 : Math.max(P0-done,0);
       if(x.status!=='Completed'){ per.assigned+=P0; per.completed+=done; per.pending+=pend; if(est) per.estimated++; per.projects.add(x.p.id); }

@@ -67,16 +67,32 @@
   /* old "linked tasks follow this change? OK / Cancel" box → now automatic */
   window.lkAfter=function(p){ try{ lkRoll(p); const n=autoSchedule(p); finish(p,n); }catch(e){ console.warn(e); } };
 
-  /* Days: no pop-up, Target = Start + Days, then linked tasks follow */
+  /* Days: no pop-up, Target = Start + Days, then linked tasks follow.
+     Half days (v36.7): 0.5, 1.5, 2.5 ... are allowed. The Target Date is the day the work ends;
+     s.half = true means that last day counts as half a day. */
   window.tmSetDays=function(tid,sid,v){
     const p=curP(), t=p&&p.tasks.find(x=>x.id===tid), s=t&&(t.subs||[]).find(x=>x.id===sid); if(!s) return;
-    const n=parseInt(v,10);
-    if(!(n>=1&&n<=999)){ alert('Enter the number of working days (1 or more).'); renderTasks(); return; }
+    const n=parseFloat(v);
+    if(!(n>=0.5&&n<=999)||Math.abs(n*2-Math.round(n*2))>1e-9){ alert('Enter the days in steps of 0.5 (for example 0.5, 1, 1.5, 2).'); renderTasks(); return; }
     if(!s.start){ alert('Set the Start Date first, then enter the days.'); renderTasks(); return; }
-    const nt=wdStep(s.start,n-1); if(s.target===nt) return;
+    const whole=Math.ceil(n), half=(n%1)!==0;
+    const nt=wdStep(s.start,whole-1); if(s.target===nt && !!s.half===half) return;
     try{ const m=window.edptLeaveMsg&&edptLeaveMsg(s.owner,nt,'Target date'); if(m){ alert(m); renderTasks(); return; } }catch(_){}
+    if(half) s.half=true; else delete s.half;
     s.target=nt; finish(p,autoSchedule(p));
   };
+
+  /* show the Days boxes in the schedule as half-day aware (step 0.5, a half day shows as x.5) */
+  function fixDaysBoxes(root){
+    const p=curP(); if(!p) return;
+    (root||document).querySelectorAll('input[onchange^="tmSetDays("]:not([data-half])').forEach(inp=>{
+      const m=/tmSetDays\('([^']*)','([^']*)'/.exec(inp.getAttribute('onchange')||''); if(!m) return;
+      const t=(p.tasks||[]).find(x=>x.id===m[1]), s=t&&(t.subs||[]).find(x=>x.id===m[2]); inp.dataset.half='1'; if(!s) return;
+      inp.min='0.5'; inp.step='0.5';
+      if(s.half&&s.start&&s.target){ const d=daysOf(s); if(d) inp.value=String(d-0.5); }
+    });
+  }
+  try{ let busy=false; new MutationObserver(()=>{ if(busy) return; busy=true; requestAnimationFrame(()=>{ busy=false; try{ fixDaysBoxes(); }catch(_){} }); }).observe(document.body,{childList:true,subtree:true}); }catch(_){}
 
   /* inline edits on the schedule */
   const qu0=window.quickUpdateSubtask;
@@ -84,6 +100,7 @@
     if(f!=='start'&&f!=='target') return qu0.apply(this,arguments);
     const p=curP(), t=p&&p.tasks.find(x=>x.id===tid), s=t&&(t.subs||[]).find(x=>x.id===sid);
     if(!s) return qu0.apply(this,arguments);
+    if(f==='target'&&s.half&&v!==s.target) delete s.half;
     // Start Date change keeps the number of Days: move the Target Date with it
     if(f==='start'&&v&&s.start&&s.target&&v!==s.start){
       const d=daysOf(s), nt=d?wdStep(v,d-1):'';

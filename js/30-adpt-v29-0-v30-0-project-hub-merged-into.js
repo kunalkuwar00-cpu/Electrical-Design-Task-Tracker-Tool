@@ -128,7 +128,7 @@
     const t=T(), d=new Date(t+'T12:00:00'), y=d.getFullYear(), m=d.getMonth();
     if(H.per==='month') return {a:iso(new Date(y,m,1,12)),b:iso(new Date(y,m+1,0,12)),label:'This month'};
     if(H.per==='lastmonth') return {a:iso(new Date(y,m-1,1,12)),b:iso(new Date(y,m,0,12)),label:'Last month'};
-    if(H.per==='quarter'){ const q=Math.floor(m/3)*3; return {a:iso(new Date(y,q,1,12)),b:iso(new Date(y,q+3,0,12)),label:'This quarter'}; }
+    if(H.per==='quarter'){ const q=Math.floor(m/3)*3; return {a:iso(new Date(y,q,1,12)),b:iso(new Date(y,q+3,0,12)),label:'This quarter (Q'+(Math.floor(((m+9)%12)/3)+1)+' FY '+(m>=3?y:y-1)+'-'+String((m>=3?y:y-1)+1).slice(2)+')'}; }
     if(H.per==='fy'){ const fy=m>=3?y:y-1; return {a:fy+'-04-01',b:(fy+1)+'-03-31',label:'FY '+fy+'-'+String(fy+1).slice(2)}; }
     if(H.per==='custom'){ const a=H.from||'0000-01-01', b=H.to||'9999-12-31'; return {a,b,label:(H.from?fd(H.from):'Start')+' – '+(H.to?fd(H.to):'Today')}; }
     return {a:'0000-01-01',b:'9999-12-31',label:'All dates'};
@@ -316,7 +316,7 @@
   function perRange(){
     const t=T(), d=new Date(t+'T12:00:00'), o=H.po||0, m=H.pm||'week';
     if(m==='month'){ const a=new Date(d.getFullYear(),d.getMonth()+o,1,12), b=new Date(a.getFullYear(),a.getMonth()+1,0,12); return {a:iso(a),b:iso(b),label:MON[a.getMonth()]+' '+a.getFullYear()}; }
-    if(m==='quarter'){ const q=Math.floor(d.getMonth()/3)+o, a=new Date(d.getFullYear(),q*3,1,12), b=new Date(a.getFullYear(),a.getMonth()+3,0,12); return {a:iso(a),b:iso(b),label:`Q${Math.floor(a.getMonth()/3)+1} ${a.getFullYear()} (${MON[a.getMonth()]}–${MON[b.getMonth()]})`}; }
+    if(m==='quarter'){ const q=Math.floor(d.getMonth()/3)+o, a=new Date(d.getFullYear(),q*3,1,12), b=new Date(a.getFullYear(),a.getMonth()+3,0,12); return {a:iso(a),b:iso(b),label:`Q${((Math.floor(a.getMonth()/3)+3)%4)+1} FY ${a.getMonth()>=3?a.getFullYear():a.getFullYear()-1}-${String((a.getMonth()>=3?a.getFullYear():a.getFullYear()-1)+1).slice(2)} (${MON[a.getMonth()]}–${MON[b.getMonth()]})`}; }
     if(m==='custom'){ const a=H.pa||mon(t), b=H.pb&&H.pb>=a?H.pb:a; return {a,b,label:fd(a)+' – '+fd(b)}; }
     const a=addD(mon(t),7*o), b=addD(a,6); return {a,b,label:`Week ${wkNo(a)} · ${fd(a)} – ${fd(b)}`};
   }

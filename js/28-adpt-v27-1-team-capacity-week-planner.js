@@ -165,7 +165,21 @@
   let PLAN=null;   // context when opened from the Week Planner: {date,time,gap,personId,selfOnly}
   function lastModal(){ const l=document.querySelectorAll('.tw-modal'); return l[l.length-1]||null; }
   function planFields(h,time,required){
-    return `<div class="tw-2" id="wpPlanRow"><div class="tw-f"><label for="wpH">Hours per day${required?'':' (optional — books the calendar)'}</label><input id="wpH" type="number" min="0.25" max="24" step="0.25" value="${E(h??'')}" placeholder="e.g. 1"></div><div class="tw-f"><label for="wpTm">Start time</label><input id="wpTm" type="time" value="${E(time||'')}"></div></div><div id="wpWarn" class="muted" style="font-size:12.5px"></div>`;
+    return `<div class="tw-2" id="wpPlanRow"><div class="tw-f"><label for="wpH">Hours you will work per day${required?'':' (optional — books the calendar)'}</label><input id="wpH" type="number" min="0.25" max="24" step="0.25" value="${E(h??'')}" placeholder="e.g. 1"></div><div class="tw-f"><label>Hours left that day</label><div id="wpLeft" class="muted" style="font-size:13px;padding-top:8px">Choose the person and date</div></div><input id="wpTm" type="hidden" value="${E(time||'')}"></div><div id="wpWarn" class="muted" style="font-size:12.5px"></div>`;
+  }
+  function leftInfo(personId,from,to,h,selfTask){
+    const M=RP.build({}), u=db.users[personId]; if(!u||!from) return 'Choose the person and date';
+    const per=M.P[norm(u.owner||u.name)]; if(!per) return 'No hours information for this person';
+    const days=RP.workDays(from,to||from).filter(d=>!per.leave.has(d)); if(!days.length) return 'No working day in this period (weekend or leave)';
+    const rows=days.map(d=>{ const own=selfTask&&Number(selfTask.planHours)>0&&(selfTask.start||selfTask.date)<=d&&(selfTask.date||selfTask.start)>=d?Number(selfTask.planHours):0; return {d,free:Math.max(per.daily-((per.load[d]||0)-own),0)}; });
+    const low=rows.reduce((a,b)=>b.free<a.free?b:a), bad=h>0&&low.free+0.01<h;
+    const txt=rows.length===1?`<b>${hh(low.free)}</b> left on ${fd(low.d)} (of ${hh(per.daily)})`:`<b>${hh(low.free)}</b> left on the busiest day, ${fd(low.d)} (of ${hh(per.daily)} a day)`;
+    const after=h>0?(bad?` · this task needs ${hh(h)}, so the day would be over by ${hh(h-low.free)}`:` · <b>${hh(low.free-h)}</b> left after this task`):'';
+    return `<span style="${bad?'color:#e5484d':''}">${txt}${after}</span>`;
+  }
+  function wireLeft(m,getCtx){
+    const upd=()=>{ const box=m.querySelector('#wpLeft'); if(!box) return; const c=getCtx(); box.innerHTML=leftInfo(c.person,c.from,c.to,Number(m.querySelector('#wpH')?.value)||0,c.self); };
+    ['#twDa','#twDs','#twDd','#wpH'].forEach(sel=>{ const el=m.querySelector(sel); if(el){ el.addEventListener('input',upd); el.addEventListener('change',upd); } }); upd();
   }
   function overloadCheck(personId,from,to,h,selfTask){
     const M=RP.build({}), u=db.users[personId]; if(!u) return [];
@@ -175,9 +189,8 @@
   function readPlan(m,required){
     const hv=m.querySelector('#wpH')?.value.trim(), tv=m.querySelector('#wpTm')?.value.trim();
     if(!hv&&!tv&&!required) return {ok:true,h:0,time:''};
-    const h=Number(hv); if(!(h>0&&h<=24)) return {err:'Enter hours per day between 0.25 and 24'+(required?'.':' (or leave both plan fields empty).')};
-    if(toMin(tv)==null) return {err:'Choose a start time for the planned hours.'};
-    return {ok:true,h,time:tv};
+    const h=Number(hv); if(!(h>0&&h<=24)) return {err:'Enter hours per day between 0.25 and 24'+(required?'.':' (or leave it empty).')};
+    return {ok:true,h,time:toMin(tv)==null?'':tv};
   }
   function afterSave(){ RP.invalidate(); try{ if(TW.tab==='capacity') RP.render(); }catch(e){} }
   // New daily task
@@ -194,6 +207,7 @@
       const a=m.querySelector('#twDa'); if(a&&ctx.personId){ if(ctx.selfOnly) [...a.options].forEach(o=>{ if(o.value!==ctx.personId) o.remove(); }); if([...a.options].some(o=>o.value===ctx.personId)) a.value=ctx.personId; }
       if(ctx.gap) m.querySelector('#wpWarn').innerHTML=`${E(twName(ctx.personId))} has <b>${hh(ctx.gap)}</b> free on ${fd(ctx.date)} from ${E(ctx.time)}.`;
     }
+    wireLeft(m,()=>({person:m.querySelector('#twDa')?.value,from:m.querySelector('#twDs')?.value,to:m.querySelector('#twDd')?.value,self:null}));
     const form=m.querySelector('form'), orig=form.onsubmit;
     form.onsubmit=function(e){
       e.preventDefault();
@@ -219,6 +233,7 @@
     const r=upd0.apply(this,arguments);
     const t=(db.daily||[]).find(x=>x.id===id), m=lastModal(); if(!t||!m||!m.querySelector('#twUs')) return r;
     const anchor=m.querySelector('#twUr')?.closest('.tw-f'); if(anchor) anchor.insertAdjacentHTML('beforebegin',planFields(t.planHours||'',t.planTime||'',false)+`<p class="muted" style="margin:0 0 6px;font-size:12px">Dates: ${fd(t.start)} – ${fd(t.date)}${t.planHours?` · booked ${hh(t.planHours)} per working day`:' · no hours (not booked in the calendar)'}</p>`);
+    wireLeft(m,()=>({person:t.assigneeId,from:t.start||t.date,to:t.date||t.start,self:t}));
     const form=m.querySelector('form'), orig=form.onsubmit;
     form.onsubmit=function(e){
       e.preventDefault();

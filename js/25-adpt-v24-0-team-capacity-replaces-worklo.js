@@ -162,7 +162,7 @@
     if(k==='today') return {a:t,b:t,label:'Today'};
     if(k==='month') return {a:monthStart(mk),b:monthEnd(mk),label:monthLabel(mk)};
     if(k==='next'){ const m=addMonths(mk,1); return {a:monthStart(m),b:monthEnd(m),label:monthLabel(m)}; }
-    if(k==='quarter'){ const y=Number(t.slice(0,4)), q=Math.floor((Number(t.slice(5,7))-1)/3); const m0=`${y}-${String(q*3+1).padStart(2,'0')}`; return {a:monthStart(m0),b:monthEnd(addMonths(m0,2)),label:`Q${q+1} ${y}`}; }
+    if(k==='quarter'){ const y=Number(t.slice(0,4)), q=Math.floor((Number(t.slice(5,7))-1)/3); const m0=`${y}-${String(q*3+1).padStart(2,'0')}`; return {a:monthStart(m0),b:monthEnd(addMonths(m0,2)),label:`Q${((q+3)%4)+1} FY ${Number(t.slice(5,7))>=4?y:y-1}-${String((Number(t.slice(5,7))>=4?y:y-1)+1).slice(2)}`}; }
     const a=V.sumFrom||t, b=V.sumTo&&V.sumTo>=a?V.sumTo:a; return {a,b,label:`${fd(a)} – ${fd(b)}`};
   }
   RP.sumPeriod=sumPeriod;
